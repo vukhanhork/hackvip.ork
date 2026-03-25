@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Shop - Vũ Quốc Khánh</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0618;
+      --bg2: #120a24;
+      --text: #f5f3ff;
+      --muted: #c4b5fd;
+      --stroke: rgba(255,255,255,.12);
+      --card: rgba(255,255,255,.06);
+      --accent1: #ec4899;
+      --accent2: #a855f7;
+      --accent3: #7c3aed;
+      --ok: #4ade80;
+      --danger: #fb7185;
+      --shadow: 0 16px 40px rgba(0,0,0,.35);
+    }
+
+    * { box-sizing: border-box; font-family: Inter, system-ui, sans-serif; }
+    body {
+      margin: 0;
+      color: var(--text);
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 10% -10%, rgba(168,85,247,.25), transparent 35%),
+        radial-gradient(circle at 100% 0%, rgba(236,72,153,.22), transparent 30%),
+        linear-gradient(180deg, var(--bg) 0%, var(--bg2) 100%);
+      overflow-x: hidden;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
+      background-size: 30px 30px;
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,.45), transparent);
+    }
+
+    .app {
+      max-width: 1180px;
+      margin: 24px auto;
+      padding: 18px;
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 18px;
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.04));
+      border: 1px solid var(--stroke);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(16px);
+    }
+
+    aside {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      height: calc(100vh - 60px);
+      position: sticky;
+      top: 20px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 46px; height: 46px; border-radius: 14px;
+      background: linear-gradient(135deg, var(--accent1), var(--accent2), var(--accent3));
+      display: grid; place-items: center; font-weight: 900;
+      box-shadow: 0 12px 28px rgba(168,85,247,.35);
+    }
+    .brand h1 { margin: 0; font-size: 18px; }
+    .sub { color: var(--muted); font-size: 13px; }
+
+    .nav { display: grid; gap: 8px; }
+    .nav button {
+      border: 1px solid transparent;
+      border-radius: 14px;
+      padding: 12px;
+      color: #f3e8ff;
+      background: transparent;
+      text-align: left;
+      font-weight: 700;
+      cursor: pointer;
+      transition: .2s ease;
+    }
+    .nav button:hover { transform: translateX(3px); background: rgba(168,85,247,.18); border-color: var(--stroke); }
+    .nav button.active { background: linear-gradient(90deg, rgba(168,85,247,.25), rgba(236,72,153,.18)); border-color: var(--stroke); }
+
+    .btn, .ghost {
+      border: 0;
+      border-radius: 14px;
+      padding: 11px 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform .14s ease, box-shadow .2s ease, filter .2s ease;
+    }
+    .btn {
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent1), var(--accent2), var(--accent3));
+      box-shadow: 0 12px 24px rgba(168,85,247,.35);
+    }
+    .ghost { color: #efe9ff; background: rgba(255,255,255,.08); border: 1px solid var(--stroke); }
+    .btn:hover, .ghost:hover { transform: translateY(-2px); }
+    .btn:active, .ghost:active { transform: scale(.97); filter: saturate(1.2); }
+
+    main { padding: 18px; min-height: 80vh; }
+    h2 { margin: 0; font-size: 24px; }
+    .tiny { color: var(--muted); font-size: 12px; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 13px;
+      background: rgba(168,85,247,.2);
+      border: 1px solid var(--stroke);
+    }
+
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 14px; }
+    .tile {
+      background: var(--card);
+      border: 1px solid var(--stroke);
+      border-radius: 18px;
+      padding: 14px;
+      transition: transform .18s ease, border-color .2s ease;
+      animation: fadeIn .35s ease;
+    }
+    .tile:hover { transform: translateY(-4px); border-color: rgba(216,180,254,.45); }
+
+    .price { font-size: 20px; font-weight: 900; color: #f5d0fe; }
+    .money { font-family: ui-monospace, Menlo, monospace; }
+
+    .form-card {
+      max-width: 460px;
+      margin: 40px auto;
+      padding: 22px;
+      border-radius: 24px;
+      border: 1px solid var(--stroke);
+      background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.04));
+      box-shadow: var(--shadow);
+    }
+    label { display: block; font-size: 13px; margin: 8px 0 6px; color: #ddd6fe; }
+    input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--stroke);
+      background: rgba(255,255,255,.06);
+      color: #fff;
+      outline: none;
+    }
+    input:focus { border-color: rgba(216,180,254,.8); box-shadow: 0 0 0 4px rgba(168,85,247,.18); }
+
+    .hide { display: none !important; }
+
+    #toast {
+      position: fixed;
+      right: 14px;
+      top: 14px;
+      z-index: 99;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--stroke);
+      background: rgba(10, 6, 24, .9);
+      box-shadow: var(--shadow);
+      transform: translateY(-20px);
+      opacity: 0;
+      transition: .25s ease;
+      pointer-events: none;
+    }
+    #toast.show { transform: translateY(0); opacity: 1; }
+
+    .ring {
+      animation: ring .5s ease;
+    }
+
+    @keyframes ring {
+      0%{ transform: translateX(0) rotate(0deg); }
+      20%{ transform: translateX(-2px) rotate(-2deg); }
+      40%{ transform: translateX(2px) rotate(2deg); }
+      60%{ transform: translateX(-1px) rotate(-1deg); }
+      100%{ transform: translateX(0) rotate(0deg); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 900px) {
+      .app { grid-template-columns: 1fr; margin-top: 10px; }
+      aside { position: static; height: auto; }
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div id="toast"></div>
+
+  <div id="authView" class="form-card">
+    <div class="badge">🔐 Bắt buộc đăng nhập</div>
+    <h2 style="margin-top:12px;">Chào mừng đến Shop Key</h2>
+    <p class="tiny">Bạn cần đăng nhập hoặc đăng ký trước khi vào trang chủ.</p>
+
+    <div id="loginBox">
+      <label>Tên đăng nhập</label>
+      <input id="loginUser" type="text" placeholder="Nhập username" />
+      <label>Mật khẩu</label>
+      <input id="loginPwd" type="password" placeholder="Nhập mật khẩu" />
+      <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;">
+        <button class="btn" onclick="doLogin()">Đăng nhập</button>
+        <button class="ghost" onclick="switchAuth('register')">Tạo tài khoản</button>
+      </div>
+    </div>
+
+    <div id="registerBox" class="hide">
+      <label>Tên hiển thị</label>
+      <input id="regDisplay" type="text" placeholder="VD: Khánh Pro" />
+      <label>Tên đăng nhập</label>
+      <input id="regUser" type="text" placeholder="VD: khanhvip" />
+      <label>Mật khẩu</label>
+      <input id="regPwd" type="password" placeholder="Tối thiểu 6 ký tự" />
+      <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;">
+        <button class="btn" onclick="doRegister()">Đăng ký</button>
+        <button class="ghost" onclick="switchAuth('login')">Quay lại đăng nhập</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="appView" class="app hide">
+    <aside class="card">
+      <div>
+        <div class="brand">
+          <div class="logo">VK</div>
+          <div>
+            <h1>Vũ Quốc Khánh</h1>
+            <div class="sub">Shop Key Premium</div>
+          </div>
+        </div>
+
+        <div class="nav" id="navList" style="margin-top:16px;"></div>
+      </div>
+
+      <div>
+        <div class="tiny">Tài khoản</div>
+        <div id="userSummary" style="margin:6px 0 10px;"></div>
+        <button class="ghost" onclick="logout()">Đăng xuất</button>
+      </div>
+    </aside>
+
+    <main class="card" id="pageContent"></main>
+  </div>
+
+  <script>
+    const DB = {
+      usersKey: 'shop_users_v4',
+      sessionKey: 'shop_session_v4',
+      keysKey: 'shop_keys_v4',
+      ordersKey: 'shop_orders_v4',
+      init() {
+        if (!localStorage.getItem(this.usersKey)) {
+          localStorage.setItem(this.usersKey, JSON.stringify([
+            { id: genId(), username: 'admin', pwdHash: 'admin123', display: 'Admin', isAdmin: true, balance: 500000 }
+          ]));
+        }
+        if (!localStorage.getItem(this.keysKey)) {
+          localStorage.setItem(this.keysKey, JSON.stringify([
+            { id: genId(), name: 'Key GPT Pro - 30 ngày', price: 199000, stock: 2, note: 'Full access', codes: ['PRO-ABC-123', 'PRO-XYZ-456'] },
+            { id: genId(), name: 'Key GPT Lite - 7 ngày', price: 59000, stock: 3, note: 'Dùng thử', codes: ['LITE-1-234', 'LITE-2-345', 'LITE-3-456'] }
+          ]));
+        }
+        if (!localStorage.getItem(this.ordersKey)) localStorage.setItem(this.ordersKey, JSON.stringify([]));
+      },
+      users() { return JSON.parse(localStorage.getItem(this.usersKey) || '[]'); },
+      saveUsers(v) { localStorage.setItem(this.usersKey, JSON.stringify(v)); },
+      session() { return JSON.parse(localStorage.getItem(this.sessionKey) || 'null'); },
+      saveSession(v) { localStorage.setItem(this.sessionKey, JSON.stringify(v)); },
+      keys() { return JSON.parse(localStorage.getItem(this.keysKey) || '[]'); },
+      saveKeys(v) { localStorage.setItem(this.keysKey, JSON.stringify(v)); },
+      orders() { return JSON.parse(localStorage.getItem(this.ordersKey) || '[]'); },
+      saveOrders(v) { localStorage.setItem(this.ordersKey, JSON.stringify(v)); }
+    };
+
+    const PAGES = ['Trang chủ', 'Mua hàng', 'Đơn hàng'];
+
+    function genId() { return 'id_' + Math.random().toString(36).slice(2, 9); }
+    function money(v) { return (v || 0).toLocaleString('vi-VN') + '₫'; }
+
+    function toast(msg, type = 'ok') {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.borderColor = type === 'error' ? 'rgba(251,113,133,.5)' : 'rgba(74,222,128,.5)';
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 1800);
+    }
+
+    function haptic() {
+      if (navigator.vibrate) navigator.vibrate([40, 30, 60]);
+      document.body.classList.add('ring');
+      setTimeout(() => document.body.classList.remove('ring'), 500);
+    }
+
+    function getCurrentUser() {
+      const s = DB.session();
+      if (!s) return null;
+      return DB.users().find(u => u.id === s.userId) || null;
+    }
+
+    function switchAuth(mode) {
+      document.getElementById('loginBox').classList.toggle('hide', mode !== 'login');
+      document.getElementById('registerBox').classList.toggle('hide', mode !== 'register');
+    }
+
+    function doLogin() {
+      const username = document.getElementById('loginUser').value.trim();
+      const pwd = document.getElementById('loginPwd').value;
+      if (!username || !pwd) return toast('Nhập đầy đủ thông tin đăng nhập', 'error');
+
+      const user = DB.users().find(u => u.username === username);
+      if (!user) return toast('Tài khoản không tồn tại', 'error');
+      if (user.pwdHash !== pwd) return toast('Sai mật khẩu', 'error');
+
+      DB.saveSession({ userId: user.id, loggedAt: Date.now() });
+      toast('Đăng nhập thành công ✅');
+      boot();
+    }
+
+    function doRegister() {
+      const display = document.getElementById('regDisplay').value.trim();
+      const username = document.getElementById('regUser').value.trim();
+      const pwd = document.getElementById('regPwd').value;
+      if (!display || !username || !pwd) return toast('Nhập đầy đủ thông tin', 'error');
+      if (pwd.length < 6) return toast('Mật khẩu tối thiểu 6 ký tự', 'error');
+
+      const users = DB.users();
+      if (users.find(u => u.username === username)) return toast('Tên đăng nhập đã tồn tại', 'error');
+      users.push({ id: genId(), username, pwdHash: pwd, display, isAdmin: false, balance: 0 });
+      DB.saveUsers(users);
+      toast('Đăng ký xong! Mời đăng nhập ✅');
+      switchAuth('login');
+      document.getElementById('loginUser').value = username;
+    }
+
+    function logout() {
+      DB.saveSession(null);
+      boot();
+    }
+
+    function createNavButtons() {
+      const nav = document.getElementById('navList');
+      nav.innerHTML = '';
+      PAGES.forEach(page => {
+        const b = document.createElement('button');
+        b.textContent = page;
+        b.onclick = () => navigateTo(page);
+        b.id = 'nav_' + page;
+        nav.appendChild(b);
+      });
+    }
+
+    function updateUserSummary() {
+      const u = getCurrentUser();
+      document.getElementById('userSummary').innerHTML = u
+        ? `<strong>${u.display}</strong><div class="tiny">Số dư: <span class="money">${money(u.balance)}</span></div>`
+        : '<span class="tiny">Chưa đăng nhập</span>';
+    }
+
+    function setActive(page) {
+      PAGES.forEach(p => {
+        const el = document.getElementById('nav_' + p);
+        if (el) el.classList.toggle('active', p === page);
+      });
+    }
+
+    function navigateTo(page) {
+      setActive(page);
+      const el = document.getElementById('pageContent');
+      if (page === 'Trang chủ') return renderHome(el);
+      if (page === 'Mua hàng') return renderShop(el);
+      if (page === 'Đơn hàng') return renderOrders(el);
+    }
+
+    function renderHome(container) {
+      const u = getCurrentUser();
+      container.innerHTML = `
+        <div class="badge">✨ Giao diện mới + hiệu ứng click</div>
+        <h2 style="margin-top:12px;">Xin chào ${u?.display || ''}</h2>
+        <p class="tiny">Mỗi thao tác đều có animation nhẹ cho cảm giác chuyên nghiệp hơn.</p>
+        <div class="grid">
+          <div class="tile"><b>Tốc độ</b><p class="tiny">Tải nhanh trên mobile & PC.</p></div>
+          <div class="tile"><b>Bảo mật</b><p class="tiny">Bắt buộc đăng nhập trước khi vào trang chính.</p></div>
+          <div class="tile"><b>Hiệu ứng</b><p class="tiny">Mua hàng có rung + thông báo nổi.</p></div>
+        </div>
+      `;
+    }
+
+    function renderShop(container) {
+      container.innerHTML = '<h2>Mua hàng</h2><p class="tiny">Chọn gói key phù hợp</p><div class="grid" id="shopGrid"></div>';
+      const grid = document.getElementById('shopGrid');
+      DB.keys().forEach(k => {
+        const item = document.createElement('div');
+        item.className = 'tile';
+        item.innerHTML = `
+          <b>${k.name}</b>
+          <p class="tiny">${k.note} • Còn ${k.stock}</p>
+          <div class="price">${money(k.price)}</div>
+          <div style="display:flex; gap:8px; margin-top:10px;">
+            <button class="btn" onclick="buyNow('${k.id}')">Mua ngay</button>
+          </div>
+        `;
+        grid.appendChild(item);
+      });
+    }
+
+    function buyNow(keyId) {
+      const keys = DB.keys();
+      const users = DB.users();
+      const u = getCurrentUser();
+      const k = keys.find(x => x.id === keyId);
+      if (!u || !k) return;
+
+      if (k.stock < 1) return toast('Hết hàng', 'error');
+      if ((u.balance || 0) < k.price) return toast('Không đủ số dư, vui lòng nạp thêm', 'error');
+
+      const user = users.find(x => x.id === u.id);
+      const code = k.codes?.shift() || null;
+      k.stock -= 1;
+      user.balance -= k.price;
+
+      const orders = DB.orders();
+      orders.push({ id: genId(), userId: u.id, keyName: k.name, total: k.price, code, createdAt: Date.now() });
+
+      DB.saveKeys(keys);
+      DB.saveUsers(users);
+      DB.saveOrders(orders);
+
+      haptic();
+      toast('Mua thành công! Key đã được cấp ✅');
+      updateUserSummary();
+      renderShop(document.getElementById('pageContent'));
+    }
+
+    function renderOrders(container) {
+      const u = getCurrentUser();
+      const list = DB.orders().filter(o => o.userId === u.id).reverse();
+      container.innerHTML = `
+        <h2>Đơn hàng</h2>
+        <p class="tiny">Lịch sử mua key của bạn</p>
+        <div style="display:grid; gap:10px; margin-top:10px;">
+          ${list.length ? list.map(o => `
+            <div class="tile">
+              <b>${o.keyName}</b>
+              <div class="tiny">Mã đơn: ${o.id}</div>
+              <div class="tiny">Giá: ${money(o.total)}</div>
+              <div class="tiny">Key: ${o.code || 'Chờ cấp'}</div>
+              <div class="tiny">Thời gian: ${new Date(o.createdAt).toLocaleString('vi-VN')}</div>
+            </div>
+          `).join('') : '<div class="tile tiny">Bạn chưa có đơn nào.</div>'}
+        </div>
+      `;
+    }
+
+    function boot() {
+      const hasSession = !!getCurrentUser();
+      document.getElementById('authView').classList.toggle('hide', hasSession);
+      document.getElementById('appView').classList.toggle('hide', !hasSession);
+
+      if (hasSession) {
+        createNavButtons();
+        updateUserSummary();
+        navigateTo('Trang chủ');
+      } else {
+        switchAuth('login');
+      }
+    }
+
+    DB.init();
+    boot();
+
+    window.switchAuth = switchAuth;
+    window.doLogin = doLogin;
+    window.doRegister = doRegister;
+    window.navigateTo = navigateTo;
+    window.buyNow = buyNow;
+    window.logout = logout;
+  </script>
+</body>
+</html>
